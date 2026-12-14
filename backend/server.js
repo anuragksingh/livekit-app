@@ -1,43 +1,39 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const { AccessToken } = require('livekit-server-sdk');
 
 const app = express();
 const PORT = 5000;
 
-// Must match the key and secret in docker-compose.yml
+// Yeh dono keys livekit.yaml se match honi chahiye
 const LIVEKIT_API_KEY = 'devkey';
-const LIVEKIT_API_SECRET = 'secret';
+const LIVEKIT_API_SECRET = 'my_super_secret_livekit_key_12345678';
 
 app.use(cors());
 app.use(express.json());
 
-// Health check route
-app.get('/', (req, res) => {
-  res.json({ status: 'LiveKit token server is running!' });
-});
+// 1. Backend ke "public" folder se React website dikhao
+const publicFolder = path.join(__dirname, 'public');
+app.use(express.static(publicFolder));
 
-// Generate a LiveKit access token for a Host or Student
+// 2. Token banane wala API (same as before)
 app.post('/get-token', async (req, res) => {
   try {
     const { roomName, participantName, role } = req.body;
 
     if (!roomName || !participantName) {
-      return res.status(400).json({
-        error: 'roomName and participantName are required',
-      });
+      return res.status(400).json({ error: 'roomName and participantName are required' });
     }
 
     const userRole = role === 'host' ? 'host' : 'student';
 
-    // Create a new token for this user
     const token = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
       identity: participantName,
       name: `${participantName} (${userRole})`,
       metadata: JSON.stringify({ role: userRole }),
     });
 
-    // Give permission to join the room and publish/subscribe audio & video
     token.addGrant({
       roomJoin: true,
       room: roomName,
@@ -52,6 +48,11 @@ app.post('/get-token', async (req, res) => {
     console.error('Error creating token:', error);
     res.status(500).json({ error: 'Failed to generate token' });
   }
+});
+
+// 3. Kisi bhi page par React ki index.html dikhao
+app.use((req, res) => {
+  res.sendFile(path.join(publicFolder, 'index.html'));
 });
 
 app.listen(PORT, () => {
