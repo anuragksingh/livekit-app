@@ -220,7 +220,7 @@ Ab Excloud ke **Security Group / Firewall** section me jayein aur apne instance 
 
 Apne laptop ke usi **`UsingLiveKit`** folder ke **Git Bash / Terminal** me yeh command chalayein:
 ```bash
-ssh -i ./.ssh/excloud_key ubuntu@<APKA-VPS-IP>
+Live Video aur Audio ke liye *(Dhyan rahe: **UDP** select karna hai, TCP nahi!)*
 ```
 *(Agar Windows PowerShell use kar rahe hain toh `ssh -i .\.ssh\excloud_key ubuntu@<APKA-VPS-IP>` chalayein. Agar Excloud par user `root` ho toh `ubuntu` ki jagah `root` likhein.)*
 
